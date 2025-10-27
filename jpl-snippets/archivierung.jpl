@@ -1,0 +1,163 @@
+// ============================================================================
+// DOXIS Archivierungs-Agent
+// Zweck: Archiviert Dateien aus dem Dateisystem in DOXIS
+// ============================================================================
+
+// Hauptfunktion für die Dateiarchivierung
+function archiviere_datei(datei_pfad, dokument_typ, benutzer, metadaten)
+{
+    vars lRetValue = 0
+    vars doc_id = ""
+    vars fehler_text = ""
+
+    call api_log_info("########## Start: archiviere_datei ##########")
+    call api_log_info("Datei: :datei_pfad")
+    call api_log_info("Dokumenttyp: :dokument_typ")
+    call api_log_info("Benutzer: :benutzer")
+
+    // Prüfe ob Datei existiert
+    if (!api_file_exists(datei_pfad))
+    {
+        call api_log_error("Fehler: Datei nicht gefunden: :datei_pfad")
+        return -1
+    }
+
+    // Erstelle neues Dokument in DOXIS
+    lRetValue = api_function("create_document", dokument_typ, benutzer, doc_id)
+
+    if (lRetValue != 0)
+    {
+        call api_log_error("Fehler :lRetValue beim Erstellen des Dokuments")
+        return lRetValue
+    }
+
+    call api_log_info("Dokument erstellt mit ID: :doc_id")
+
+    // Importiere die Datei in das Dokument
+    lRetValue = api_function("import_file", doc_id, datei_pfad, benutzer)
+
+    if (lRetValue != 0)
+    {
+        call api_log_error("Fehler :lRetValue beim Importieren der Datei")
+        // Versuche das fehlerhafte Dokument zu löschen
+        call api_function("delete_document", doc_id, benutzer)
+        return lRetValue
+    }
+
+    call api_log_info("Datei erfolgreich importiert")
+
+    // Setze Metadaten wenn vorhanden
+    if (metadaten != "")
+    {
+        lRetValue = api_function("set_attributes", doc_id, metadaten, benutzer)
+
+        if (lRetValue != 0)
+        {
+            call api_log_error("Warnung :lRetValue beim Setzen der Metadaten")
+            // Metadaten-Fehler sind nicht kritisch, Archivierung trotzdem erfolgreich
+        }
+        else
+        {
+            call api_log_info("Metadaten erfolgreich gesetzt")
+        }
+    }
+
+    // Aktualisiere alle Attribute
+    lRetValue = api_function("attribute_update_all", doc_id, benutzer)
+
+    if (lRetValue != 0)
+    {
+        call api_log_error("Warnung :lRetValue beim Aktualisieren der Attribute")
+    }
+
+    call api_log_info("########## Ende: archiviere_datei (Dokument-ID: :doc_id) ##########")
+
+    return 0
+}
+
+
+// Hook für automatische Archivierung (wird von DOXIS aufgerufen)
+proc ArchivierungHook_10(datei_pfad, dokument_typ, benutzer)
+{
+    call api_log_info("########## Entry ArchivierungHook_10 ##########")
+
+    vars result = archiviere_datei(datei_pfad, dokument_typ, benutzer, "")
+
+    if (result == 0)
+    {
+        call api_log_info("Archivierung erfolgreich abgeschlossen")
+    }
+    else
+    {
+        call api_log_error("Archivierung fehlgeschlagen mit Code: :result")
+    }
+
+    call api_log_info("########## Exit ArchivierungHook_10 ##########")
+}
+
+
+// Batch-Archivierung mehrerer Dateien
+function archiviere_batch(datei_liste, dokument_typ, benutzer)
+{
+    call api_log_info("########## Start: archiviere_batch ##########")
+    call api_log_info("Anzahl Dateien: " + api_count(datei_liste))
+
+    vars erfolg = 0
+    vars fehler = 0
+    vars gesamt = api_count(datei_liste)
+    vars i = 0
+
+    for (i = 0; i < gesamt; i++)
+    {
+        vars datei = api_get_list_item(datei_liste, i)
+        vars result = archiviere_datei(datei, dokument_typ, benutzer, "")
+
+        if (result == 0)
+        {
+            erfolg++
+        }
+        else
+        {
+            fehler++
+        }
+    }
+
+    call api_log_info("Batch-Archivierung abgeschlossen")
+    call api_log_info("Erfolgreich: :erfolg von :gesamt")
+    call api_log_info("Fehler: :fehler von :gesamt")
+
+    call api_log_info("########## Ende: archiviere_batch ##########")
+
+    return (fehler == 0) ? 0 : -1
+}
+
+
+// Verschiebe Datei nach erfolgreicher Archivierung
+function archiviere_und_verschiebe(datei_pfad, ziel_pfad, dokument_typ, benutzer)
+{
+    call api_log_info("########## Start: archiviere_und_verschiebe ##########")
+
+    // Archiviere zuerst
+    vars result = archiviere_datei(datei_pfad, dokument_typ, benutzer, "")
+
+    if (result == 0)
+    {
+        // Verschiebe die Datei nach erfolgreicher Archivierung
+        vars move_result = api_function("move_file", datei_pfad, ziel_pfad)
+
+        if (move_result != 0)
+        {
+            call api_log_error("Warnung: Datei wurde archiviert, aber Verschieben fehlgeschlagen")
+            call api_log_error("Quelle: :datei_pfad")
+            call api_log_error("Ziel: :ziel_pfad")
+        }
+        else
+        {
+            call api_log_info("Datei erfolgreich verschoben nach: :ziel_pfad")
+        }
+    }
+
+    call api_log_info("########## Ende: archiviere_und_verschiebe ##########")
+
+    return result
+}

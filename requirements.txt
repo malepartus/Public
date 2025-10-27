@@ -1,0 +1,33 @@
+# DOXIS File Agent - Python Dependencies
+# ======================================
+#
+# Hinweis: Der Agent verwendet nur die Python Standard-Bibliothek
+# und benötigt keine externen Pakete für die Grundfunktionalität.
+#
+# Optionale Pakete für erweiterte Funktionen:
+
+# Für REST-API Integration mit DOXIS (optional)
+# requests>=2.31.0
+
+# Für erweiterte Dateiüberwachung (optional)
+# watchdog>=3.0.0
+
+# Für E-Mail-Benachrichtigungen (optional)
+# secure-smtplib>=0.1.1
+
+# Für OCR-Funktionalität (optional)
+# pytesseract>=0.3.10
+# pillow>=10.0.0
+
+# Für Barcode-Erkennung (optional)
+# pyzbar>=0.1.9
+# pillow>=10.0.0
+
+# Für erweiterte Logging-Funktionen (optional)
+# colorlog>=6.7.0
+
+# Für Konfigurationsverwaltung (optional)
+# python-dotenv>=1.0.0
+
+# Python-Version
+# Python >= 3.7

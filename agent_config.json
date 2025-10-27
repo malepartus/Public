@@ -1,0 +1,94 @@
+{
+    "_comment": "DOXIS File Agent - Konfigurationsdatei",
+    "_beschreibung": "Diese Datei enthält alle Einstellungen für den DOXIS File Agent",
+
+    "watch_directory": "c:\\Temp",
+    "_watch_directory_beschreibung": "Verzeichnis das überwacht werden soll",
+
+    "archive_directory": "c:\\Temp\\archived",
+    "_archive_directory_beschreibung": "Verzeichnis für erfolgreich archivierte Dateien",
+
+    "error_directory": "c:\\Temp\\errors",
+    "_error_directory_beschreibung": "Verzeichnis für Dateien mit Archivierungsfehlern",
+
+    "log_file": "doxis_agent.log",
+    "_log_file_beschreibung": "Pfad zur Log-Datei",
+
+    "doxis_api_url": "http://localhost:8080/doxis/api",
+    "_doxis_api_url_beschreibung": "URL der DOXIS REST-API",
+
+    "doxis_user": "admin",
+    "_doxis_user_beschreibung": "DOXIS Benutzername für die Archivierung",
+
+    "document_type": "IMPORT_DOC",
+    "_document_type_beschreibung": "Standard-Dokumenttyp in DOXIS",
+
+    "scan_interval": 10,
+    "_scan_interval_beschreibung": "Intervall in Sekunden zwischen Verzeichnis-Scans",
+
+    "file_extensions": [
+        ".pdf",
+        ".docx",
+        ".xlsx",
+        ".doc",
+        ".xls",
+        ".pptx",
+        ".txt",
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".tif",
+        ".tiff",
+        ".xml",
+        ".csv",
+        ".msg",
+        ".eml"
+    ],
+    "_file_extensions_beschreibung": "Liste der zu verarbeitenden Dateierweiterungen (leer = alle)",
+
+    "move_after_archive": true,
+    "_move_after_archive_beschreibung": "Dateien nach Archivierung verschieben",
+
+    "delete_after_archive": false,
+    "_delete_after_archive_beschreibung": "Dateien nach Archivierung löschen (Vorsicht!)",
+
+    "process_subdirectories": false,
+    "_process_subdirectories_beschreibung": "Auch Unterverzeichnisse verarbeiten",
+
+    "min_file_size": 0,
+    "_min_file_size_beschreibung": "Minimale Dateigröße in Bytes (0 = keine Beschränkung)",
+
+    "max_file_size": 104857600,
+    "_max_file_size_beschreibung": "Maximale Dateigröße in Bytes (100 MB Standard)",
+
+    "wait_for_stable_file": true,
+    "_wait_for_stable_file_beschreibung": "Warten bis Datei nicht mehr geändert wird",
+
+    "stability_timeout": 5,
+    "_stability_timeout_beschreibung": "Wartezeit in Sekunden für Stabilitätsprüfung",
+
+    "metadata_mapping": {
+        "_beschreibung": "Mapping von Datei-Eigenschaften zu DOXIS-Metadaten",
+        "filename": "DOC_NAME",
+        "creation_date": "DOC_DATE",
+        "file_size": "DOC_SIZE",
+        "file_hash": "DOC_HASH"
+    },
+
+    "notification": {
+        "enabled": false,
+        "email": "admin@example.com",
+        "smtp_server": "smtp.example.com",
+        "smtp_port": 587,
+        "smtp_user": "",
+        "smtp_password": ""
+    },
+
+    "advanced": {
+        "max_retries": 3,
+        "retry_delay": 5,
+        "parallel_processing": false,
+        "max_parallel_files": 5,
+        "checksum_verification": true
+    }
+}
